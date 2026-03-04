@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        let students = [
+            { id: 1, name: "Nguyen Van A", age: 20, gpa: 8.5, status: "active" },
+            { id: 2, name: "Tran Thi B", age: 17, gpa: 7.2, status: "active" },
+            { id: 3, name: "Le Van C", age: 19, gpa: 9.0, status: "inactive" }
+        ];
+
+        function main() {
+            let loop = true;
+
+            while (loop) {
+                let menu = `
+--- STUDENT MANAGEMENT SYSTEM ---
+1. Thêm sinh viên (Create)
+2. Hiển thị danh sách (Read)
+3. Lọc sinh viên học bổng (GPA > 8.0)
+4. Cập nhật thông tin (Update)
+5. Xóa sinh viên (Delete)
+6. Kiểm tra điều kiện (Compliance)
+7. Tính điểm GPA trung bình (Statistics)
+8. Chuẩn hóa tên (Normalization)
+0. Thoát
+---------------------------------
+Nhập lựa chọn của bạn:`;
+
+                let choice = prompt(menu);
+
+                switch (choice) {
+                    case "1": createStudent(); break;
+                    case "2": readAllStudents(); break;
+                    case "3": filterScholarship(); break;
+                    case "4": updateStudent(); break;
+                    case "5": deleteStudent(); break;
+                    case "6": complianceVerification(); break;
+                    case "7": academicStatistics(); break;
+                    case "8": dataNormalization(); break;
+                    case "0":
+                        alert("Cảm ơn bạn đã sử dụng hệ thống!");
+                        loop = false;
+                        break;
+                    default:
+                        alert("Lựa chọn không hợp lệ!");
+                }
+            }
+        }
+
+
+        function createStudent() {
+            let name = prompt("Nhập họ tên:");
+            let age = parseInt(prompt("Nhập tuổi:"));
+            let gpa = parseFloat(prompt("Nhập điểm GPA:"));
+            let status = prompt("Trạng thái (active/inactive):").toLowerCase();
+
+            let id = students.length > 0 ? students[students.length - 1].id + 1 : 1;
+
+            let newStudent = { id, name, age, gpa, status };
+            students.push(newStudent);
+            alert("Thêm sinh viên thành công!");
+        }
+
+        function readAllStudents() {
+            if (students.length === 0) {
+                alert("Danh sách trống!");
+                return;
+            }
+            let result = "ID | Họ tên | Tuổi | GPA | Trạng thái\n";
+            students.forEach(s => {
+                result += `${s.id} | ${s.name} | ${s.age} | ${s.gpa} | ${s.status}\n`;
+            });
+            console.log("--- DANH SÁCH SINH VIÊN ---");
+            console.table(students); 
+            alert(result);
+        }
+
+        function filterScholarship() {
+            let candidates = students.filter(s => s.gpa > 8.0);
+            console.log("Ứng viên học bổng:", candidates);
+            alert(`Có ${candidates.length} sinh viên đạt học bổng. Xem chi tiết tại Console.`);
+        }
+
+        function updateStudent() {
+            let idUpdate = parseInt(prompt("Nhập ID sinh viên cần sửa:"));
+            let student = students.find(s => s.id === idUpdate);
+
+            if (student) {
+                student.name = prompt("Nhập tên mới:", student.name);
+                student.gpa = parseFloat(prompt("Nhập GPA mới:", student.gpa));
+                alert("Cập nhật thành công!");
+            } else {
+                alert("Không tìm thấy sinh viên!");
+            }
+        }
+
+        function deleteStudent() {
+            let idDelete = parseInt(prompt("Nhập ID cần xóa:"));
+            let index = students.findIndex(s => s.id === idDelete);
+
+            if (index !== -1) {
+                students.splice(index, 1);
+                alert("Đã xóa bản ghi thành công!");
+            } else {
+                alert("Không tìm thấy ID!");
+            }
+        }
+
+        function complianceVerification() {
+            let hasUnder18 = students.some(s => s.age < 18);
+            let allActive = students.every(s => s.status === "active");
+
+            alert(`- Có sinh viên dưới 18 tuổi: ${hasUnder18 ? "Có" : "Không"}
+- Toàn bộ đang hoạt động (active): ${allActive ? "Đúng" : "Sai"}`);
+        }
+
+        function academicStatistics() {
+            if (students.length === 0) return alert("Không có dữ liệu!");
+
+            let totalGPA = students.reduce((sum, s) => sum + s.gpa, 0);
+            let averageGPA = (totalGPA / students.length).toFixed(2);
+
+            alert(`Điểm GPA trung bình của toàn đội: ${averageGPA}`);
+        }
+
+        function dataNormalization() {
+            let normalizedList = students.map(s => ({
+                ...s,
+                name: s.name.toUpperCase()
+            }));
+            console.log("Danh sách đã chuẩn hóa (UPPERCASE):", normalizedList);
+            alert("Đã chuẩn hóa tên in hoa. Kiểm tra kết quả tại Console.");
+        }
+
+        main();
+    </script>
+</body>
+
+</html>
